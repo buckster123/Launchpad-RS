@@ -105,7 +105,15 @@ else
   echo "    skip (exists)  crates/$LOWER/"
 fi
 
-[ -d "$DEST/.git" ] || { git -C "$DEST" init -q && echo "    +  .git"; }
+# Name the branch explicitly. `git init` still defaults to `master` on this box, and a
+# later "git checkout main || git branch -m main" fallback then renames whatever branch you
+# happen to be standing on — which once turned a feature branch into main and pushed an
+# unreviewed slice straight past the PR gate. Set it at birth instead.
+[ -d "$DEST/.git" ] || {
+  git -C "$DEST" init -q --initial-branch=main 2>/dev/null ||
+    { git -C "$DEST" init -q && git -C "$DEST" symbolic-ref HEAD refs/heads/main; }
+  echo "    +  .git (branch: main)"
+}
 
 cat <<EOF
 
