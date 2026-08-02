@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Stamp a new *-RS project from the launchpad.
+#
+#   ./new-rs-project.sh Puerperium            # -> ~/Projects/Puerperium-RS
+#   ./new-rs-project.sh Puerperium --into ~/Projects/Puerperium-RS   # existing dir is fine
+#
+# Mechanical substitutions only (name, crate name, date). Every remaining «guillemet»
+# placeholder is a judgment call for the session that follows — that's deliberate.
+set -euo pipefail
+
+LAUNCHPAD="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+usage() { echo "usage: $(basename "$0") <Name> [--into <dir>]  # 'Name', not 'Name-RS'" >&2; exit 2; }
+
+[ $# -ge 1 ] || usage
+NAME="$1"; shift
+case "$NAME" in -*|"") usage ;; *-RS|*-rs) NAME="${NAME%-[Rr][Ss]}" ;; esac
+
+DEST="$HOME/Projects/${NAME}-RS"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --into) [ $# -ge 2 ] || usage; DEST="$2"; shift 2 ;;
+    *) usage ;;
+  esac
+done
+
+LOWER="$(printf '%s' "$NAME" | tr '[:upper:]' '[:lower:]')"
+TODAY="$(date +%F)"
+
+echo "==> ${NAME}-RS  ->  $DEST"
+
+mkdir -p "$DEST"/{crates,docs,deploy,assets,.github/workflows}
+
+# Never clobber. Anything that already exists is left alone and reported.
+place() { # place <src> <dest-relative>
+  local src="$1" rel="$2" dst="$DEST/$2"
+  if [ -e "$dst" ]; then echo "    skip (exists)  $rel"; return; fi
+  install -m "$( [ "${rel##*.}" = sh ] && echo 755 || echo 644 )" "$src" "$dst"
+  # Mechanical substitutions only.
+  sed -i \
+    -e "s/«Project»/${NAME}/g" \
+    -e "s/«name»/${LOWER}/g" \
+    -e "s/«NAME»/$(printf '%s' "$LOWER" | tr '[:lower:]' '[:upper:]')/g" \
+    -e "s/«YYYY-MM-DD»/${TODAY}/g" \
+    -e "s/«FORGE»/FORGE/g" \
+    "$dst"
+  echo "    +  $rel"
+}
+
+place "$LAUNCHPAD/template/CLAUDE.md"  "CLAUDE.md"
+place "$LAUNCHPAD/scaffold/README.md"  "README.md"
+place "$LAUNCHPAD/scaffold/BACKLOG.md" "BACKLOG.md"
+place "$LAUNCHPAD/scaffold/gitignore"  ".gitignore"
+place "$LAUNCHPAD/scaffold/ci.yml"     ".github/workflows/ci.yml"
+place "$LAUNCHPAD/scaffold/design.md"  "docs/design.md"
+place "$LAUNCHPAD/scaffold/gotchas.md" "docs/gotchas.md"
+
+if [ ! -e "$DEST/Cargo.toml" ]; then
+  cat > "$DEST/Cargo.toml" <<EOF
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/buckster123/${NAME}-RS"
+
+[workspace.dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+EOF
+  echo "    +  Cargo.toml"
+else
+  echo "    skip (exists)  Cargo.toml"
+fi
+
+[ -d "$DEST/.git" ] || { git -C "$DEST" init -q && echo "    +  .git"; }
+
+cat <<EOF
+
+Stamped. Before the first push:
+
+  1. Fill the «guillemet» placeholders — they mark every judgment call.
+       grep -rn '«' "$DEST"      # must come back empty
+  2. Write docs/design.md FIRST. The contract precedes the code (doctrine #1).
+  3. Generate a banner:  imaginarium image gen -p "…" --model quality --ar 16:9
+     -> assets/banner.jpg, credited by job id in the commit.
+  4. Baseline must be rustfmt-clean from commit 0:  cargo fmt --all
+  5. session_recall(query="${NAME}-RS bootstrap", agent_id="FORGE")
+
+House docs (loaded on demand, referenced from CLAUDE.md):
+  $LAUNCHPAD/docs/{house-doctrine,stack,sharp-edges,deploy,cerebro-protocol,assets-pipeline}.md
+EOF
