@@ -52,6 +52,7 @@ place "$LAUNCHPAD/scaffold/README.md"  "README.md"
 place "$LAUNCHPAD/scaffold/BACKLOG.md" "BACKLOG.md"
 place "$LAUNCHPAD/scaffold/gitignore"  ".gitignore"
 place "$LAUNCHPAD/scaffold/ci.yml"     ".github/workflows/ci.yml"
+place "$LAUNCHPAD/scaffold/CHARTER.md" "docs/CHARTER.md"
 place "$LAUNCHPAD/scaffold/design.md"  "docs/design.md"
 place "$LAUNCHPAD/scaffold/gotchas.md" "docs/gotchas.md"
 

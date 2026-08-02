@@ -7,6 +7,10 @@
 Bootstrapped «YYYY-MM-DD». House conventions come from `~/Projects/Launchpad-RS/`
 — load a doc from there when you need the detail behind a rule below.
 
+**Read `docs/CHARTER.md` before any non-trivial change — its decisions log (D1–Dn) is
+binding.** Amend it with a dated entry when a decision changes, never silently. Where the
+charter and this file disagree, the charter wins.
+
 Siblings: «../Sibling-RS (what it does)». Reference/read-only source: «../Upstream (do NOT modify)».
 
 ---
@@ -29,7 +33,8 @@ BACKLOG.md        # slice ledger S0–Sn + post-v1 parking
 
 ## Locked decisions
 
-House defaults are pre-filled. Delete what doesn't apply; add what's yours.
+The load-bearing summary; **`docs/CHARTER.md` D1–Dn is the binding long form.** House defaults
+are pre-filled — delete what doesn't apply, add what's yours.
 **Locked means locked — do not re-litigate these mid-session; amend deliberately, with a date.**
 
 - **Language**: Rust — one Cargo workspace, every binary in it
@@ -146,6 +151,7 @@ Load only the relevant doc when entering a subsystem — do not load all of them
 
 | File | Load when working on |
 |------|----------------------|
+| `docs/CHARTER.md` | **Binding decisions D1–Dn, phases, scope fence — read before non-trivial work** |
 | `docs/design.md` | **The contract** — wire format, API, invariants |
 | `docs/gotchas.md` | **Any subsystem change — grep it first** |
 | `BACKLOG.md` | Outstanding work — slice ledger + parked items |
@@ -155,7 +161,7 @@ Load only the relevant doc when entering a subsystem — do not load all of them
 
 ## Meta — when to update this file
 
-- A locked decision changes → `## Locked decisions`, with a date
+- A locked decision changes → **`docs/CHARTER.md` first** (dated amendment), then the summary here
 - A gotcha is discovered → **`docs/gotchas.md`**, not here
 - A slice completes → tick it in `BACKLOG.md`
 - A doc file is created → add a row to `## Docs`

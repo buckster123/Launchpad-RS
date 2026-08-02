@@ -117,6 +117,7 @@ LICENSE                      # MIT or Apache-2.0
 .github/workflows/ci.yml     # fmt + clippy -D warnings + test + build
 Cargo.toml                   # workspace root
 crates/…
+docs/CHARTER.md              # binding decisions D1–Dn + phases + scope fence + amendments log
 docs/design.md               # THE contract — before code
 docs/gotchas.md              # the invariant ledger — starts empty, grows on every field break
 deploy/<name>.service        # if it's a daemon

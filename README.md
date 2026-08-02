@@ -16,9 +16,9 @@ invented; the conventions here are the ones those repos independently converged 
 ```
 
 Stamps `~/Projects/Puerperium-RS/` with `CLAUDE.md`, `README.md`, `BACKLOG.md`,
-`docs/design.md`, `docs/gotchas.md`, `.github/workflows/ci.yml`, `.gitignore`, a workspace
-`Cargo.toml`, and `git init`. Existing files are never clobbered — re-running on a live repo
-only adds what's missing.
+`docs/CHARTER.md`, `docs/design.md`, `docs/gotchas.md`, `.github/workflows/ci.yml`,
+`.gitignore`, a workspace `Cargo.toml`, and `git init`. Existing files are never clobbered —
+re-running on a live repo only adds what's missing.
 
 The script does **mechanical** substitutions (project name, crate name, date). Everything left
 in `«guillemets»` is a judgment call for the session that follows. Before the first push:
