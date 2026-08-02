@@ -80,6 +80,31 @@ else
   echo "    skip (exists)  Cargo.toml"
 fi
 
+# The core lib crate. Without at least one member the workspace does not resolve and CI is
+# red on the very first push — which would make "CI from commit 0" a lie.
+if [ ! -e "$DEST/crates/$LOWER/Cargo.toml" ]; then
+  mkdir -p "$DEST/crates/$LOWER/src"
+  cat > "$DEST/crates/$LOWER/Cargo.toml" <<EOF
+[package]
+name = "${LOWER}"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+EOF
+  cat > "$DEST/crates/$LOWER/src/lib.rs" <<EOF
+//! ${NAME}-RS core library.
+//!
+//! All logic lives here; the -mcp / -cli / -api crates are thin faces over it.
+//! See \`docs/design.md\` for the contract and \`docs/CHARTER.md\` for the binding decisions.
+EOF
+  echo "    +  crates/$LOWER/{Cargo.toml,src/lib.rs}"
+else
+  echo "    skip (exists)  crates/$LOWER/"
+fi
+
 [ -d "$DEST/.git" ] || { git -C "$DEST" init -q && echo "    +  .git"; }
 
 cat <<EOF
@@ -92,7 +117,8 @@ Stamped. Before the first push:
   3. Generate a banner:  imaginarium image gen -p "…" --model quality --ar 16:9
      -> assets/banner.jpg, credited by job id in the commit.
   4. Baseline must be rustfmt-clean from commit 0:  cargo fmt --all
-  5. session_recall(query="${NAME}-RS bootstrap", agent_id="FORGE")
+  5. Add a LICENSE (house: MIT, or Apache-2.0 / AGPL where upstream requires it).
+  6. session_recall(query="${NAME}-RS bootstrap", agent_id="FORGE")
 
 House docs (loaded on demand, referenced from CLAUDE.md):
   $LAUNCHPAD/docs/{house-doctrine,stack,sharp-edges,deploy,cerebro-protocol,assets-pipeline}.md
