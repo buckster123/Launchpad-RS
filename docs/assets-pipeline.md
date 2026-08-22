@@ -45,7 +45,13 @@ or the `mcp__imaginarium__imaginarium_image_generate` tool. Results land in
 
 ## 3D assets — blender-mcp
 
-For projects that generate geometry (Vimana; ApexAurum-Quest).
+For projects that generate geometry (Vimana; ApexAurum-Quest; Limen-RS).
+
+Deep operational knowledge lives in **`~/.claude/skills/blender-forge/`** —
+the agentic pipeline (socket driver, `bforge.py` helper library, bake→PBR→
+named-clips→glb-verify loop, Blender 5.x gotchas). Versioned recovery copy:
+[`blender-forge-skill-backup.md`](blender-forge-skill-backup.md). Reference
+implementation: `~/Projects/Limen-RS/art/blender/` (gold orb drop).
 
 - **Drive Blender through the blender-mcp addon socket: JSON over TCP on `127.0.0.1:9876`.**
   This works **without any MCP server registration** — you can talk to it directly. Registration
