@@ -1,7 +1,8 @@
 # Launchpad-RS — the `*-RS` project launchpad
 
 The distilled setup knowledge of the garden. Drop it into a new project and a cold-start
-Claude — no memory files, no prior sessions here — can work to house standard from turn one.
+agent (Antigravity `agy` / Gemini, or legacy Claude Code) — no memory files, no prior sessions
+here — can work to house standard from turn one.
 
 Everything in here was **mined from the repos that already work**: ApexOS-RS, CerebroCortex-RS,
 Occipital-RS, Enthea-RS, Sonus-RS, Callosum-RS, Prefrontal-RS, ApexOS-RV, Vimana. Nothing is
@@ -15,10 +16,11 @@ invented; the conventions here are the ones those repos independently converged 
 ~/Projects/Launchpad-RS/new-rs-project.sh Puerperium
 ```
 
-Stamps `~/Projects/Puerperium-RS/` with `CLAUDE.md`, `README.md`, `BACKLOG.md`,
+Stamps `~/Projects/Puerperium-RS/` with `GEMINI.md` (with the built-in self-evolutionary
+charter loop; pass `--with-claude` to also stamp legacy `CLAUDE.md`), `README.md`, `BACKLOG.md`,
 `docs/CHARTER.md`, `docs/design.md`, `docs/gotchas.md`, `.github/workflows/ci.yml`,
-`.gitignore`, a workspace `Cargo.toml`, and `git init`. Existing files are never clobbered —
-re-running on a live repo only adds what's missing.
+`.gitignore`, a Rust 2024 workspace `Cargo.toml`, and `git init`. Existing files are never
+clobbered — re-running on a live repo only adds what's missing.
 
 The script does **mechanical** substitutions (project name, crate name, date). Everything left
 in `«guillemets»` is a judgment call for the session that follows. Before the first push:
@@ -32,7 +34,8 @@ grep -rn '«' .        # must come back empty
 ## What's in here
 
 ```
-template/CLAUDE.md     THE starter file — lean core, inline non-negotiables, pointers out
+template/GEMINI.md     THE AGY/Gemini starter charter — lean core, self-evolutionary loop, pointers out
+template/CLAUDE.md     Legacy Claude Code starter (stamped optionally via --with-claude)
 docs/                  the fat, loaded on demand
   house-doctrine.md      the nine rules, and what each one cost to learn
   stack.md               locked stack, crate defaults, four-face shape, repo scaffold

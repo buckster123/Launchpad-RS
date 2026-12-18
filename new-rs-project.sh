@@ -3,6 +3,7 @@
 #
 #   ./new-rs-project.sh Puerperium            # -> ~/Projects/Puerperium-RS
 #   ./new-rs-project.sh Puerperium --into ~/Projects/Puerperium-RS   # existing dir is fine
+#   ./new-rs-project.sh Puerperium --with-claude                     # also stamp legacy CLAUDE.md
 #
 # Mechanical substitutions only (name, crate name, date). Every remaining «guillemet»
 # placeholder is a judgment call for the session that follows — that's deliberate.
@@ -10,16 +11,18 @@ set -euo pipefail
 
 LAUNCHPAD="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-usage() { echo "usage: $(basename "$0") <Name> [--into <dir>]  # 'Name', not 'Name-RS'" >&2; exit 2; }
+usage() { echo "usage: $(basename "$0") <Name> [--into <dir>] [--with-claude]  # 'Name', not 'Name-RS'" >&2; exit 2; }
 
 [ $# -ge 1 ] || usage
 NAME="$1"; shift
 case "$NAME" in -*|"") usage ;; *-RS|*-rs) NAME="${NAME%-[Rr][Ss]}" ;; esac
 
 DEST="$HOME/Projects/${NAME}-RS"
+WITH_CLAUDE=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --into) [ $# -ge 2 ] || usage; DEST="$2"; shift 2 ;;
+    --with-claude) WITH_CLAUDE=1; shift ;;
     *) usage ;;
   esac
 done
@@ -47,7 +50,10 @@ place() { # place <src> <dest-relative>
   echo "    +  $rel"
 }
 
-place "$LAUNCHPAD/template/CLAUDE.md"  "CLAUDE.md"
+place "$LAUNCHPAD/template/GEMINI.md"  "GEMINI.md"
+if [ "$WITH_CLAUDE" -eq 1 ]; then
+  place "$LAUNCHPAD/template/CLAUDE.md"  "CLAUDE.md"
+fi
 place "$LAUNCHPAD/scaffold/README.md"  "README.md"
 place "$LAUNCHPAD/scaffold/BACKLOG.md" "BACKLOG.md"
 place "$LAUNCHPAD/scaffold/gitignore"  ".gitignore"
@@ -63,7 +69,7 @@ resolver = "2"
 members = ["crates/*"]
 
 [workspace.package]
-edition = "2021"
+edition = "2024"
 license = "MIT"
 repository = "https://github.com/buckster123/${NAME}-RS"
 
@@ -126,8 +132,8 @@ Stamped. Before the first push:
      -> assets/banner.jpg, credited by job id in the commit.
   4. Baseline must be rustfmt-clean from commit 0:  cargo fmt --all
   5. Add a LICENSE (house: MIT, or Apache-2.0 / AGPL where upstream requires it).
-  6. session_recall(query="${NAME}-RS bootstrap", agent_id="FORGE")
+  6. cognitive_bootstrap(query="${NAME}-RS bootstrap", agent_id="FORGE", mode="standard")
 
-House docs (loaded on demand, referenced from CLAUDE.md):
+House docs (loaded on demand, referenced from GEMINI.md):
   $LAUNCHPAD/docs/{house-doctrine,stack,sharp-edges,deploy,cerebro-protocol,assets-pipeline}.md
 EOF
