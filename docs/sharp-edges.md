@@ -115,5 +115,16 @@ edges that generalize across repos.
 
 ## Python neighbours
 
-- **Debian trixie enforces PEP 668** — `pip install` outside a venv is refused. Relevant whenever
-  a Rust port has a Python reference implementation whose fixture scripts you need to run.
+- **Debian trixie / Ubuntu 26.04 enforce PEP 668** — `pip install` outside a venv is refused. Relevant whenever a Rust port has a Python reference implementation whose fixture scripts you need to run.
+- **Python 3.14 broke the `vastai` pip CLI** (`ModuleNotFoundError: No module named 'vastai'`). Drive Vast.ai directly via its REST API (`https://console.vast.ai/api/v0/...` with `Bearer $(cat ~/.config/vastai/vast_api_key)`).
+
+## MCP & Antigravity CLI (`agy`)
+
+- **Handle `initialize` and `ping` inside the main stdio loop with an `initialized: bool` guard.** Antigravity CLI probes `server/discover` before falling back to `initialize`. Servers that block-read a single `initialize` frame outside the main loop fail handshake.
+- **MCP binaries in `~/.gemini/config/mcp_config.json` and `~/Projects/.mcp.json` point at release builds.** After changing an MCP tool surface, rebuild `--release` (and reload MCPs / restart daemon) or agents run a stale binary.
+
+## Video / Audio Pipelines (`ffmpeg`, `LTX-2.5`, `Suno`)
+
+- **Never use `ffmpeg` `xfade=transition=dissolve` for cinema cross-fades** — ffmpeg's `dissolve` is a noisy random pixel-stipple dither. Always use `fade` (optical cross-dissolve), `dip_black`, or `cut`.
+- **`LTX2DistilledOneStagePipeline` (`vllm-omni 0.34.0`) uses positive-only guidance (`guidance_scale=1.0`)** and rejects `negative_prompt` with HTTP 500 `ValueError`.
+- **Suno `upload_cover` audio hosting:** Avoid `catbox.moe` / `litterbox` (intermittent HTTP 500 / `Content-Length: 0`). Upload 44.1 kHz MP3s via SunoAPI's native File Upload API (`POST https://sunoapiorg.redpandaai.co/api/file-stream-upload` with `Authorization: Bearer $SUNO_API_KEY`).
